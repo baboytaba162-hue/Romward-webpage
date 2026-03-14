@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Fun - Grade 8</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #1a1a2e;
+  overflow: hidden;
+}
+
+.slide {
+  position: absolute;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  opacity: 0;
+  padding: 30px;
+  transition: opacity 0.5s ease;
+}
+
+.slide.active {
+  opacity: 1;
+}
+
+.content {
+  background: rgba(255, 255, 255, 0.9);
+  padding: 30px;
+  border-radius: 20px;
+  max-width: 700px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+h1 { font-size: 42px; margin-bottom: 20px; color: #16213e; }
+h2 { font-size: 32px; margin-bottom: 15px; color: #0f3460; }
+p { font-size: 20px; line-height: 1.5; margin-bottom: 15px; }
+
+.formula {
+  font-size: 36px;
+  color: #e94560;
+  font-weight: bold;
+  margin: 20px 0;
+}
+
+.controls {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 15px;
+}
+
+button {
+  padding: 12px 25px;
+  font-size: 16px;
+  border: none;
+  border-radius: 25px;
+  background: #f0932b;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #eb4d4b;
+}
+
+.game-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  max-width: 500px;
+  margin: 20px auto;
+}
+
+.game-card {
+  background: #4ecdc4;
+  color: white;
+  padding: 20px;
+  border-radius: 15px;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: bold;
+  transition: all 0.3s;
+}
+
+.game-card:hover {
+  background: #44a08d;
+}
+
+.game-card.matched {
+  background: #95e1d3;
+}
+
+input {
+  padding: 12px;
+  font-size: 20px;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  width: 120px;
+  margin: 10px;
+}
+
+.result {
+  font-size: 24px;
+  margin: 20px 0;
+  font-weight: bold;
+}
+
+.correct { color: #27ae60; }
+.wrong { color: #e74c3c; }
+
+@media (max-width: 768px) {
+  h1 { font-size: 32px; }
+  h2 { font-size: 26px; }
+  p { font-size: 18px; }
+  .game-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="slide active">
+  <div class="content">
+    <h1>🔬 Physics Made Simple!</h1>
+    <p>Learn Work, Kinetic Energy & Potential Energy</p>
+    <p>Perfect for Grade 8 students!</p>
+  </div>
+</div>
+
+<div class="slide">
+  <div class="content">
+    <h2>💪 Work</h2>
+    <p>Force × Distance = Work</p>
+    <p class="formula">W = F × d</p>
+    <p>Push a box 5m with 10N force = 50 Joules</p>
+  </div>
+</div>
+
+<div class="slide">
+  <div class="content">
+    <h2>⚡ Kinetic Energy</h2>
+    <p>Energy of moving things</p>
+    <p class="formula">KE = ½ m v²</p>
+    <p>Fast car = lots of energy!</p>
+  </div>
+</div>
+
+<div class="slide">
+  <div class="content">
+    <h2>🏔️ Potential Energy</h2>
+    <p>Energy from height</p>
+    <p class="formula">PE = m g h</p>
+    <p>High up = big energy!</p>
+  </div>
+</div>
+
+<div class="slide">
+  <div class="content">
+    <h2>🎯 Match Game</h2>
+    <div class="game-grid">
+      <div class="game-card" data-match="1">Work</div>
+      <div class="game-card" data-match="1">F × d</div>
+      <div class="game-card" data-match="2">Kinetic Energy</div>
+      <div class="game-card" data-match="2">½mv²</div>
+      <div class="game-card" data-match="3">Potential Energy</div>
+      <div class="game-card" data-match="3">mgh</div>
+    </div>
+    <p id="matchMsg" class="result"></p>
+  </div>
+</div>
+
+<div class="slide">
+  <div class="content">
+    <h2>🧮 Solve It!</h2>
+    <p id="problem"></p>
+    <input id="answer" type="number">
+    <br>
+    <button onclick="check()">Check Answer</button>
+    <p id="result" class="result"></p>
+    <button onclick="newProblem()">New Problem</button>
+  </div>
+</div>
+
+<div class="slide">
+  <div class="content">
+    <h2>❓ Quick Quiz</h2>
+    <p>What's Kinetic Energy formula?</p>
+    <div class="game-card" onclick="quiz(1)">½mv² ✓</div>
+    <div class="game-card" onclick="quiz(0)">F × d ✗</div>
+    <div class="game-card" onclick="quiz(0)">mgh ✗</div>
+    <p id="quizMsg" class="result"></p>
+  </div>
+</div>
+
+<div class="controls">
+  <button onclick="prev()">← Previous</button>
+  <button onclick="next()">Next →</button>
+</div>
+
+<script>
+let slideIndex = 0;
+const slides = document.querySelectorAll('.slide');
+
+function showSlide(n) {
+  slides[slideIndex].classList.remove('active');
+  slideIndex = n;
+  if (slideIndex < 0) slideIndex = 0;
+  if (slideIndex >= slides.length) slideIndex = slides.length - 1;
+  slides[slideIndex].classList.add('active');
+}
+
+function next() { showSlide(slideIndex + 1); }
+function prev() { showSlide(slideIndex - 1); }
+
+document.addEventListener('keydown', e => {
+  if (e.key == 'ArrowRight') next();
+  if (e.key == 'ArrowLeft') prev();
+});
+
+// Match game
+let firstCard = null;
+document.querySelectorAll('.game-card').forEach(card => {
+  card.onclick = function() {
+    if (this.classList.contains('matched')) return;
+    
+    if (!firstCard) {
+      firstCard = this;
+    } else {
+      if (firstCard.dataset.match == this.dataset.match) {
+        this.classList.add('matched');
+        firstCard.classList.add('matched');
+        document.getElementById('matchMsg').innerText = 'Perfect match!';
+        firstCard = null;
+      } else {
+        firstCard = null;
+      }
+    }
+  }
+});
+
+// Solve problem
+let answer;
+function newProblem() {
+  const f = (Math.floor(Math.random() * 10) + 1);
+  const d = (Math.floor(Math.random() * 10) + 1);
+  answer = f * d;
+  document.getElementById('problem').innerHTML = 
+    `Force = ${f}N, Distance = ${d}m<br>What’s the work?`;
+}
+
+function check() {
+  const user = parseInt(document.getElementById('answer').value);
+  const msg = document.getElementById('result');
+  if (user == answer) {
+    msg.textContent = '✅ Correct!';
+    msg.className = 'result correct';
+  } else {
+    msg.textContent = `❌ Try again! (${answer}J)`;
+    msg.className = 'result wrong';
+  }
+}
+
+newProblem();
+
+// Quiz
+function quiz(correct) {
+  const msg = document.getElementById('quizMsg');
+  if (correct) {
+    msg.innerHTML = '✅ Great job!';
+    msg.className = 'result correct';
+  } else {
+    msg.innerHTML = '❌ Nope! It’s ½mv²';
+    msg.className = 'result wrong';
+  }
+}
+</script>
+
+</body>
+</html>
